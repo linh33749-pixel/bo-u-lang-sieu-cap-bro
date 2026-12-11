@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Bọ Ú Translator</title>
+<meta name="claude:search" content="Ứng dụng nói chuyện với chuột lang bọ ú: bạn nói tiếng Việt vào micro, trang tự đổi thành tiếng chuột lang như wheek, purr, chut và bọ ú đáp lại. Có phần nghe hiểu âm thanh bọ ú và thực đơn, hoạt động mỗi ngày. Giao diện kem xanh lá, giống một sổ tay chăm chuột lang.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#faf6ee;--card:#fffdf9;--soft:#e9f2e4;--ink:#2d261e;--mut:#6e6254;--acc:#4c7c3b;--line:#e3d8c6;--warn:#fdf1df;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#221c15;--card:#2e261d;--soft:#33452c;--ink:#f6ecdc;--mut:#c4b49e;--acc:#7fbb67;--line:#4a3d2d;--warn:#4a3a22;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#221c15;--card:#2e261d;--soft:#33452c;--ink:#f6ecdc;--mut:#c4b49e;--acc:#7fbb67;--line:#4a3d2d;--warn:#4a3a22;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+main{max-width:760px;margin:0 auto;padding:14px}
+h1{font-size:1.4rem;margin:4px 0;text-align:center}
+.sub{text-align:center;color:var(--mut);margin:0 0 12px;font-size:.92rem}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button,.days button{flex:1;padding:10px 6px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;font:inherit;font-weight:600;cursor:pointer}
+.tabs button.on,.days button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.card h2{font-size:1.05rem;margin:0 0 6px}
+.note{font-size:.86rem;color:var(--mut)}
+input[type=text]{width:100%;padding:10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer}
+.btn.alt{background:var(--soft);color:var(--ink);border:2px solid var(--line)}
+.btn.rec{background:#c0392b;animation:p 1.1s infinite}
+@keyframes p{50%{opacity:.7}}
+.mic{display:block;width:100%;font-size:1.15rem;padding:16px;margin:8px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.row>input{flex:1 1 180px}
+#chat{min-height:150px;max-height:340px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.m{max-width:88%;padding:8px 12px;border-radius:14px;border:2px solid var(--line)}
+.me{align-self:flex-end;background:var(--soft)}
+.bo{align-self:flex-start;background:var(--card)}
+.m small{display:block;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+.snd{text-align:left;background:var(--soft);border:2px solid var(--line);border-radius:12px;padding:10px;cursor:pointer;color:var(--ink);font:inherit}
+.snd b{display:block}.snd span{font-size:.88rem;color:var(--mut)}
+.days{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px}.days button{flex:0 0 auto;padding:8px 12px}
+.days button.today::after{content:" •"}
+.r{padding:7px 0;border-bottom:1px dashed var(--line)}.r:last-child{border:0}
+ul{margin:4px 0 0;padding-left:20px}
+.warn{background:var(--warn);border-radius:12px;padding:10px;font-size:.9rem}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>🐹 Bọ Ú Translator</h1>
+<p class="sub">Bạn nói tiếng Việt, bọ ú nghe tiếng bọ ú</p>
+<div class="tabs" id="tabs"><button class="on" data-t="a">Nói chuyện</button><button data-t="b">Hiểu bọ ú</button><button data-t="c">Thực đơn</button></div>
+
+<section id="a">
+<div class="card">
+<h2>Dịch tiếng bạn sang tiếng bọ ú</h2>
+<input type="text" id="nm" placeholder="Tên bọ ú (để web gọi tên bé trước khi nói)">
+<button class="btn mic" id="mic">🎙️ Bấm và nói tiếng Việt</button>
+<div class="note" id="st">Mỗi từ bạn nói được dịch thành một tiếng bọ ú, phát ngay rồi bọ ú đáp lại. Bấm 🔊 để nghe lại.</div>
+<div class="row"><input type="text" id="tx" placeholder="Hoặc gõ câu muốn nói…"><button class="btn" id="go">Gửi</button></div>
+<div class="row" id="q"></div>
+<button class="btn alt" id="rp" style="margin-top:8px">▶️ Nghe lại cả cuộc trò chuyện</button><div id="chat"></div>
+</div>
+<div class="warn">Bọ ú không hiểu lời nói, nhưng nhận ra giọng bạn, tên bé và các âm quen như wheek (đòi ăn, chào) hay purr (thoải mái). Web phát đúng loại âm theo ý câu bạn nói, nên hãy dùng đều đặn mỗi lần cho bé quen.</div>
+</section>
+
+<section id="b" class="hide">
+<div class="card">
+<h2>Nghe tiếng bọ ú</h2>
+<div class="grid" id="dict"></div>
+</div>
+<div class="card">
+<h2>Bọ ú đang nói gì?</h2>
+<button class="btn" id="ls">🎧 Nghe bé 5 giây</button>
+<div class="note" id="lr" style="margin-top:8px">Đưa micro lại gần bé rồi bấm. Kết quả chỉ là đoán theo cao độ và nhịp, hãy nhìn thêm dáng bé (nằm duỗi, dướn người, bật nhảy…).</div>
+</div>
+</section>
+
+<section id="c" class="hide">
+<div class="card">
+<h2>Thực đơn và hoạt động mỗi ngày</h2>
+<div class="days" id="days"></div>
+<div id="menu"></div>
+</div>
+<div class="warn"><b>Mỗi ngày đều có:</b> cỏ khô Timothy không giới hạn, 1 đến 2 muỗng canh viên chuyên dụng cho chuột lang, nước sạch và khoảng 1 chén rau chia 2 bữa. Chuột lang không tự tạo vitamin C nên cần rau giàu C mỗi ngày.<br><b>Không cho ăn:</b> hành, tỏi, hẹ, khoai tây, bơ, sô-cô-la, xà lách búp, hạt, ngũ cốc, đồ ngọt và đồ mặn. Bé bỏ ăn quá 12 giờ hoặc phân bất thường thì đi thú y ngay.</div>
+</section>
+</main>
+<script>
+var ctx;
+function ac(){var A=window.AudioContext||window.webkitAudioContext;if(!ctx)ctx=new A();if(ctx.state==="suspended")ctx.resume();return ctx}
+function tone(t,f0,f1,d,ty,v){var c=ac(),o=c.createOscillator(),g=c.createGain();o.type=ty;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05)}
+function hum(t,f,lf,d,v){var c=ac(),o=c.createOscillator(),lp=c.createBiquadFilter(),g=c.createGain(),l=c.createOscillator(),lg=c.createGain();o.type="sawtooth";o.frequency.value=f;lp.type="lowpass";lp.frequency.value=380;g.gain.value=v;l.frequency.value=lf;lg.gain.value=v;l.connect(lg);lg.connect(g.gain);o.connect(lp);lp.connect(g);g.connect(c.destination);g.gain.setTargetAtTime(0,t+d-.12,.06);o.start(t);l.start(t);o.stop(t+d);l.stop(t+d)}
+function puff(t,d,fr){var c=ac(),n=Math.floor(c.sampleRate*d),b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(var i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/n);var s=c.createBufferSource();s.buffer=b;var f=c.createBiquadFilter();f.type="bandpass";f.frequency.value=fr;f.Q.value=1.2;var g=c.createGain();g.gain.value=.9;s.connect(f);f.connect(g);g.connect(c.destination);s.start(t)}
+function wk(t,m){tone(t,800*m,1650*m,.15,"triangle",.3);tone(t+.15,1650*m,1000*m,.22,"triangle",.3);return .45}
+var S={
+wheek:{n:"Wheek",e:"📣",m:"Chào hỏi, gọi bạn, hoặc hỏi “có gì ăn không?”",p:function(t){return wk(t,1)}},
+wheek2:{n:"Wheek-wheek",e:"🥬",m:"Đòi ăn rất hào hứng khi nghe tiếng túi rau, tiếng tủ lạnh.",p:function(t){var d=0;for(var i=0;i<3;i++)d+=wk(t+d,1+i*.06)+.05;return d}},
+purr:{n:"Purr",e:"😌",m:"Thoải mái, đang được vuốt ve dễ chịu.",p:function(t){hum(t,140,26,.9,.18);return 1}},
+rumble:{n:"Rumble",e:"💃",m:"Rung trầm khi đi sát bạn: tỏ tình, giữ vị trí, hoặc muốn làm thân.",p:function(t){hum(t,90,16,.9,.2);return 1}},
+chut:{n:"Chut chut",e:"👃",m:"Tò mò, đi khám phá, thấy an toàn.",p:function(t){puff(t,.07,1500);puff(t+.14,.07,1600);puff(t+.28,.07,1450);return .45}},
+chirp:{n:"Chirp / popcorn",e:"🎉",m:"Phấn khích và vui sướng (hay đi kèm bật nhảy popcorn).",p:function(t){for(var i=0;i<5;i++)tone(t+i*.1,1200+i*120,1900+i*140,.08,"sine",.25);return .6}},
+chatter:{n:"Khua răng",e:"🦷",m:"Cảnh báo: đang bực, hãy lùi lại.",p:function(t){for(var i=0;i<8;i++)tone(t+i*.06,1400,800,.035,"square",.12);return .5}},
+squeal:{n:"Squeal",e:"😱",m:"Sợ hãi, giật mình hoặc đau.",p:function(t){tone(t,1900,3100,.14,"sawtooth",.14);tone(t+.2,2200,3200,.12,"sawtooth",.14);return .4}}
+};
+function seq(ids){var t=ac().currentTime+.05;ids.forEach(function(i){t+=S[i].p(t)+.1});return t-ac().currentTime}
+var K=[
+{w:["ăn","đói","rau","cỏ","cà rốt","ớt","dưa","bữa","nhai","ngon"],s:["wheek2"],r:["wheek2","Wheek-wheek! Mình nghe thấy rau rồi, cho mình ăn đi!"]},
+{w:["yêu","thương","ngoan","cưng","vuốt","gãi","ôm","xinh"],s:["purr"],r:["purr","Purr… sướng quá, gãi thêm chút nữa đi."]},
+{w:["chơi","chạy","nhảy","thả","ra ngoài","vui"],s:["chirp"],r:["chirp","Chirp! Thả mình ra chạy đi, mình muốn popcorn!"]},
+{w:["xin lỗi","đừng sợ","không sao","nhẹ","yên","ngủ"],s:["rumble"],r:["chut","Chut chut… ổn rồi, mình hết sợ rồi."]},
+{w:["tắm","cắt móng","bế","khám"],s:["rumble","purr"],r:["wheek","Wheek… mình hơi lo, nhưng có bạn là mình yên tâm."]}
+];
+var DEF={s:["wheek"],r:["wheek","Wheek! Mình nghe thấy bạn, bạn ơi!"]};
+function esc(s){return s.replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
+function pick(t){t=t.toLowerCase();for(var i=0;i<K.length;i++)for(var j=0;j<K[i].w.length;j++)if(t.indexOf(K[i].w[j])>-1)return K[i];return DEF}
+var chat=document.getElementById("chat"),nm=document.getElementById("nm");
+try{nm.value=localStorage.getItem("bou_name")||""}catch(e){}
+nm.oninput=function(){try{localStorage.setItem("bou_name",nm.value)}catch(e){}};
+function add(c,h){var d=document.createElement("div");d.className="m "+c;d.innerHTML=h;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
+var LOG=[];
+function toBo(t){var w=t.toLowerCase().split(/\s+/).filter(Boolean).slice(0,10),o=[];w.forEach(function(x){var k=pick(x);o.push(k===DEF?(x.length>4?"chut":"wheek"):k.s[0])});if(/\?\s*$/.test(t))o.push("wheek");return o.length?o:["wheek"]}
+function rbtn(ids){LOG.push(ids);var b=document.createElement("button");b.className="btn alt";b.style.cssText="padding:4px 10px;margin-top:4px";b.textContent="🔊 Nghe lại";b.onclick=function(){seq(ids)};return b}
+function say(text){text=text.trim();if(!text)return;var k=pick(text),ids=toBo(text);
+if(nm.value.trim()&&text.toLowerCase().indexOf(nm.value.trim().toLowerCase())>-1)ids.unshift("wheek");
+var me=add("me",esc(text)+"<small>Tiếng bọ ú: "+ids.map(function(i){return S[i].n}).join(" · ")+"</small>");me.appendChild(rbtn(ids));
+var d=seq(ids);setTimeout(function(){var rb=add("bo","🐹 "+S[k.r[0]].n+"<small>"+k.r[1]+"</small>");rb.appendChild(rbtn([k.r[0]]));seq([k.r[0]])},d*1000+500)}
+document.getElementById("go").onclick=function(){var i=document.getElementById("tx");say(i.value);i.value=""};
+document.getElementById("rp").onclick=function(){seq([].concat.apply([],LOG))};
+document.getElementById("tx").onkeydown=function(e){if(e.key==="Enter")document.getElementById("go").onclick()};
+["Ăn rau nè bé ơi","Ngoan lắm, yêu bé","Ra chơi nào","Đừng sợ nhé"].forEach(function(s){var b=document.createElement("button");b.className="btn alt";b.textContent=s;b.onclick=function(){say(s)};document.getElementById("q").appendChild(b)});
+var rec,on=false,mic=document.getElementById("mic"),st=document.getElementById("st");
+mic.onclick=function(){var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){st.textContent="Trình duyệt này chưa hỗ trợ nhận giọng nói. Hãy dùng Chrome hoặc Edge, hoặc gõ chữ ở ô bên dưới.";return}
+if(on){on=false;rec.stop();return}
+rec=new SR();rec.lang="vi-VN";rec.continuous=true;rec.interimResults=true;
+rec.onresult=function(e){for(var i=e.resultIndex;i<e.results.length;i++){var r=e.results[i];if(r.isFinal)say(r[0].transcript);else st.textContent="Đang nghe: "+r[0].transcript}};
+rec.onerror=function(e){st.textContent=(e.error==="not-allowed"||e.error==="service-not-allowed")?"Micro bị chặn trong khung này ("+e.error+"). Hãy tải file .html về máy rồi mở bằng Chrome, hoặc gõ chữ.":"Lỗi nhận giọng: "+e.error+(e.error==="network"?" (Chrome không nối được dịch vụ nhận giọng nói, hãy kiểm tra mạng)":"");on=false;mic.classList.remove("rec");mic.textContent="🎙️ Bấm và nói tiếng Việt"};
+rec.onend=function(){if(on)try{rec.start()}catch(x){}else{mic.classList.remove("rec");mic.textContent="🎙️ Bấm và nói tiếng Việt";st.textContent="Đã dừng nghe."}};
+on=true;rec.start();mic.classList.add("rec");mic.textContent="⏹️ Đang nghe… bấm để dừng"};
+var dict=document.getElementById("dict");
+Object.keys(S).forEach(function(id){var b=document.createElement("button");b.className="snd";b.innerHTML="<b>"+S[id].e+" "+S[id].n+"</b><span>"+S[id].m+"</span>";b.onclick=function(){seq([id])};dict.appendChild(b)});
+document.getElementById("ls").onclick=function(){var lr=document.getElementById("lr"),btn=this;
+if(!navigator.mediaDevices){lr.textContent="Trình duyệt chưa hỗ trợ micro.";return}
+navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){var c=ac(),src=c.createMediaStreamSource(stream),an=c.createAnalyser();an.fftSize=2048;src.connect(an);
+var buf=new Uint8Array(an.frequencyBinCount),fb=new Uint8Array(an.frequencyBinCount),bursts=0,loud=false,sumC=0,nC=0,peak=0,t0=Date.now(),hz=c.sampleRate/an.fftSize;btn.disabled=true;
+(function lp(){an.getByteTimeDomainData(buf);var s=0;for(var i=0;i<buf.length;i++){var v=(buf[i]-128)/128;s+=v*v}var rms=Math.sqrt(s/buf.length);if(rms>peak)peak=rms;
+if(rms>.06){if(!loud){bursts++;loud=true}an.getByteFrequencyData(fb);var a=0,w=0;for(var k=2;k<fb.length/2;k++){a+=fb[k];w+=fb[k]*k*hz}if(a>0){sumC+=w/a;nC++}}else if(rms<.03)loud=false;
+lr.textContent="Đang nghe… "+Math.round((Date.now()-t0)/1000)+"/5 giây";
+if(Date.now()-t0<5000)return requestAnimationFrame(lp);
+stream.getTracks().forEach(function(t){t.stop()});btn.disabled=false;
+if(!nC){lr.textContent="Chưa nghe thấy tiếng rõ ràng. Thử đưa micro lại gần hơn.";return}
+var cen=sumC/nC,g;if(cen>2200)g="squeal";else if(cen>1000)g=bursts>=3?"wheek2":"wheek";else if(cen<450)g="purr";else g=bursts>=5?"chatter":"chut";
+lr.innerHTML="Mình đoán: <b>"+S[g].e+" "+S[g].n+"</b> (nghe "+bursts+" nhịp, cao độ trung bình khoảng "+Math.round(cen)+" Hz).<br>"+S[g].m+"<br><span class="note">Chỉ là ước đoán. Hãy nhìn thêm dáng điệu của bé.</span>"})()}).catch(function(e){lr.textContent="Không mở được micro ("+(e&&e.name||"lỗi")+"). Hãy tải file .html về máy rồi mở bằng Chrome."})};
+var D=[
+["Chủ nhật","Romaine + vài lá rau mùi","Ớt chuông đỏ","1 miếng táo bỏ hạt bằng đầu ngón tay",["Floor time 45 phút trong khu rào","Tổng vệ sinh chuồng, thay lót","Cân bé và ghi lại"]],
+["Thứ 2","Romaine + rau mùi","Ớt chuông vàng + vài lát dưa leo","—",["Giấu rau trong cỏ cho bé tìm","Floor time 30 phút","Vuốt ve nhẹ khi bé thoải mái"]],
+["Thứ 3","Cần tây (cắt nhỏ) + rau mùi","Ớt chuông đỏ","1 lát cà chua bỏ hạt",["Dựng đường hầm bằng hộp giấy","Floor time 45 phút","Dọn khay vệ sinh"]],
+["Thứ 4","Romaine + húng quế","Ớt chuông vàng + dưa leo","—",["Cho gặm que gỗ an toàn","Chơi ú òa sau đường hầm","Thay nước và rửa bình"]],
+["Thứ 5","Rau mùi + vài lá cải xoăn (ít)","Ớt chuông đỏ","1 lát cà rốt mỏng",["Mê cung hộp giấy","Floor time 30 phút","Kiểm tra móng và lông"]],
+["Thứ 6","Romaine + cần tây","Ớt chuông vàng + 1 nhánh bông cải xanh (ít)","—",["Tắm nắng nhẹ gần cửa sổ, tránh nắng gắt","Floor time 45 phút","Thay đồ chơi mới"]],
+["Thứ 7","Romaine + rau mùi","Ớt chuông đỏ + dưa leo","1 quả việt quất",["Ngày vui: xếp đường hầm dài","Chụp ảnh bé","Dọn dẹp tổng thể nhẹ"]]];
+var td=new Date().getDay(),db=document.getElementById("days");
+function show(i){[].forEach.call(db.children,function(b,k){b.classList.toggle("on",k===i)});var d=D[i];
+document.getElementById("menu").innerHTML='<div class="r"><b>🌅 Rau sáng:</b> '+d[1]+'</div><div class="r"><b>🌙 Rau tối:</b> '+d[2]+'</div><div class="r"><b>🍪 Ăn vặt:</b> '+d[3]+'</div><div class="r"><b>🎡 Hoạt động:</b><ul>'+d[4].map(function(a){return"<li>"+a+"</li>"}).join("")+"</ul></div>"}
+D.forEach(function(d,i){var b=document.createElement("button");b.textContent=d[0];if(i===td)b.className="today";b.onclick=function(){show(i)};db.appendChild(b)});show(td);
+document.getElementById("tabs").onclick=function(e){var t=e.target.dataset.t;if(!t)return;[].forEach.call(this.children,function(b){b.classList.toggle("on",b.dataset.t===t)});["a","b","c"].forEach(function(id){document.getElementById(id).classList.toggle("hide",id!==t)})};
+add("bo","🐹 Wheek! Hãy nói gì đó với mình nhé.");
+</script>
+</body>
+</html>
